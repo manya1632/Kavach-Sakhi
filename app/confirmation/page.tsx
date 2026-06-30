@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle, Shield, Phone, Package, ArrowRight, ShoppingBag } from "lucide-react";
 import { KavachBadge } from "@/components/common/KavachBadge";
 
-export default function ConfirmationPage() {
+function ConfirmationContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const orderId = searchParams.get("orderId") || "ORD-2024-123456";
@@ -184,5 +184,13 @@ export default function ConfirmationPage() {
         </div>
       </motion.div>
     </div>
+  );
+}
+
+export default function ConfirmationPage() {
+  return (
+    <Suspense fallback={<div className="max-w-2xl mx-auto px-4 py-12 text-center text-gray-500">Loading order confirmation...</div>}>
+      <ConfirmationContent />
+    </Suspense>
   );
 }

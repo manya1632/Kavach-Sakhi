@@ -554,3 +554,91 @@ export const CATEGORIES = [
   { name: "Bags & Footwear", icon: "👜" },
   { name: "Electronics", icon: "📱" },
 ];
+
+// Auto-generate high-quality SVG placeholders programmatically
+function generateProductSvg(name: string, category: string, index: number, color: string = "#F43397", bg: string = "#FCE7F3") {
+  const angles = ["Main View", "Back View", "Side View", "Detail View"];
+  const angle = angles[index % 4];
+  
+  let emoji = "🛍️";
+  if (name.toLowerCase().includes("kurta") || name.toLowerCase().includes("suit") || name.toLowerCase().includes("kurti")) emoji = "👗";
+  else if (name.toLowerCase().includes("shirt") || name.toLowerCase().includes("jogger")) emoji = "👔";
+  else if (name.toLowerCase().includes("frock") || name.toLowerCase().includes("kids")) emoji = "🧒";
+  else if (name.toLowerCase().includes("saree") || name.toLowerCase().includes("lehenga")) emoji = "🥻";
+  else if (name.toLowerCase().includes("earrings") || name.toLowerCase().includes("jewellery")) emoji = "💎";
+  else if (name.toLowerCase().includes("cookware") || name.toLowerCase().includes("bottle")) emoji = "🍳";
+  else if (name.toLowerCase().includes("tote") || name.toLowerCase().includes("handbag") || name.toLowerCase().includes("bag")) emoji = "👜";
+  else if (name.toLowerCase().includes("earbuds") || name.toLowerCase().includes("gel")) emoji = "🧴";
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+    <defs>
+      <linearGradient id="grad_${index}_${name.replace(/\s+/g, '_')}" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="100%" stop-color="${bg}" />
+      </linearGradient>
+      <pattern id="pattern_${index}_${name.replace(/\s+/g, '_')}" width="40" height="40" patternUnits="userSpaceOnUse">
+        <circle cx="20" cy="20" r="2" fill="${color}" opacity="0.15" />
+      </pattern>
+    </defs>
+    
+    <rect width="100%" height="100%" fill="url(#grad_${index}_${name.replace(/\s+/g, '_')})" />
+    <rect width="100%" height="100%" fill="url(#pattern_${index}_${name.replace(/\s+/g, '_')})" />
+    
+    <circle cx="300" cy="240" r="110" fill="url(#grad_${index}_${name.replace(/\s+/g, '_')})" stroke="${color}" stroke-width="4" stroke-opacity="0.25" />
+    <text x="300" y="270" font-size="90" text-anchor="middle">${emoji}</text>
+    
+    <rect x="50" y="420" width="500" height="130" rx="20" fill="white" fill-opacity="0.95" />
+    
+    <text x="300" y="465" font-family="system-ui, -apple-system, sans-serif" font-weight="bold" font-size="22" fill="#111827" text-anchor="middle">${name}</text>
+    <text x="300" y="500" font-family="system-ui, -apple-system, sans-serif" font-size="15" fill="${color}" font-weight="bold" text-anchor="middle">${angle} • ${category}</text>
+    <text x="300" y="530" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">🛡️ Kavach Saathi Verified Authentic Product</text>
+  </svg>`;
+
+  if (typeof window !== "undefined") {
+    return `data:image/svg+xml;base64,${window.btoa(unescape(encodeURIComponent(svg)))}`;
+  }
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
+function generateReviewSvg(name: string, rating: number, index: number, verified: boolean) {
+  const color = verified ? "#10B981" : "#EF4444";
+  const bg = verified ? "#ECFDF5" : "#FEF2F2";
+  const initials = name.split(" ").map(n => n[0]).join("");
+  const emoji = verified ? "✅" : "⚠️";
+  
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+    <rect width="100%" height="100%" fill="${bg}" />
+    <circle cx="40" cy="40" r="26" fill="white" stroke="${color}" stroke-width="2" />
+    <text x="40" y="46" font-family="system-ui, -apple-system, sans-serif" font-weight="bold" font-size="18" fill="#374151" text-anchor="middle">${initials}</text>
+    <text x="62" y="24" font-size="12">${emoji}</text>
+  </svg>`;
+  
+  if (typeof window !== "undefined") {
+    return `data:image/svg+xml;base64,${window.btoa(unescape(encodeURIComponent(svg)))}`;
+  }
+  return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
+// Map the products images dynamically
+PRODUCTS.forEach((product) => {
+  const color = product.colors && product.colors[0] ? product.colors[0] : "#F43397";
+  product.images = product.images.map((img, idx) => {
+    return generateProductSvg(product.name, product.category, idx, color, "#FCE7F3");
+  });
+});
+
+// Map the reviews images dynamically
+REVIEWS.forEach((review, idx) => {
+  review.image = generateReviewSvg(review.userName, review.rating, idx, review.verified);
+});
+
+// Map the orders images dynamically
+ORDERS.forEach((order, idx) => {
+  const matchingProduct = PRODUCTS.find((p) => p.id === order.productId);
+  if (matchingProduct) {
+    order.productImage = matchingProduct.images[0];
+  } else {
+    order.productImage = generateProductSvg(order.productName, "Ethnic", idx, "#F43397", "#FCE7F3");
+  }
+});
+

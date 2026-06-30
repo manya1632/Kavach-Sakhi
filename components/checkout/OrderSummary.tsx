@@ -21,7 +21,7 @@ export default function OrderSummary({ paymentMethod, onPaymentChange }: OrderSu
       productId: "1",
       name: "Floral Print Cotton Kurta",
       price: 299,
-      image: "https://placehold.co/80x80/FCE7F3/F43397?text=Kurta",
+      image: "data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"80\" height=\"80\" viewBox=\"0 0 80 80\"><rect width=\"100%\" height=\"100%\" fill=\"%23FCE7F3\"/><circle cx=\"40\" cy=\"40\" r=\"26\" fill=\"white\" stroke=\"%23F43397\" stroke-width=\"2\" stroke-opacity=\"0.2\"/><text x=\"40\" y=\"46\" font-size=\"28\" text-anchor=\"middle\">👗</text></svg>",
       size: "M",
       quantity: 1,
       seller: "Surat Fashion Hub",
